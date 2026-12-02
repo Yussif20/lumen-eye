@@ -9,8 +9,21 @@
   --color-ivory: #f1ebe0;
   --color-gold: #c9a25c;
   --color-teal: #2f7d80;
-  --font-display: var(--font-cormorant), "Times New Roman", serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--display-family);
+  --font-sans: var(--sans-family);
+}
+
+html {
+  --display-family: var(--font-cormorant), "Times New Roman", serif;
+  --sans-family: var(--font-inter), system-ui, sans-serif;
+}
+html[lang="ar"] {
+  --display-family: var(--font-amiri), "Times New Roman", serif;
+  --sans-family: var(--font-plex-ar), system-ui, sans-serif;
+}
+/* Letter-spacing breaks the joins between Arabic letters. */
+html[lang="ar"] body * {
+  letter-spacing: 0 !important;
 }
 
 html {
@@ -115,6 +128,39 @@ select.field option {
     transform: scaleY(1) translateY(30px);
     opacity: 0;
   }
+}
+
+/* Cursor follower */
+.cursor-ring {
+  --s: 0;
+  width: 0;
+  height: 0;
+}
+.cursor-ring::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(14px + 58px * var(--s));
+  height: calc(14px + 58px * var(--s));
+  translate: -50% -50%;
+  border-radius: 999px;
+  border: 1px solid rgb(201 162 92 / calc(0.9 - 0.9 * var(--s)));
+  background: rgb(201 162 92 / calc(0.92 * var(--s)));
+  mix-blend-mode: normal;
+}
+.cursor-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  opacity: var(--s);
+  white-space: nowrap;
 }
 
 /* No-WebGL fallback for the hero iris. */

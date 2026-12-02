@@ -14,6 +14,10 @@ export function setLenis(l: Lenis | null) {
   lenisInstance = l;
 }
 
+export function getLenis() {
+  return lenisInstance;
+}
+
 export function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;

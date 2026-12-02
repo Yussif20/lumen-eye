@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { VideoSource } from "@/content/site";
+import type { VideoSource } from "@/content";
 import { DESKTOP_QUERY, ScrollTrigger } from "@/lib/scroll";
 
 type Props = {
