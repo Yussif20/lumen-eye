@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, type RefObject } from "react";
+import { useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { irisFragment, irisVertex } from "./irisShader";
@@ -96,9 +96,16 @@ function IrisPlane({ progress, intro, open, frozen, lowPower, rtl, onReady }: Pr
 }
 
 export default function IrisCanvas({ active = true, ...props }: Props) {
+  // Compile the shader off the main thread (KHR_parallel_shader_compile) before drawing anything.
+  const [compiled, setCompiled] = useState(false);
   return (
     <Canvas
-      frameloop={active ? "always" : "never"}
+      frameloop={active && compiled ? "always" : "never"}
+      onCreated={({ gl, scene, camera }) => {
+        gl.compileAsync(scene, camera)
+          .catch(() => {})
+          .finally(() => setCompiled(true));
+      }}
       dpr={props.lowPower ? [1, 1.25] : [1, 1.5]}
       gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
       eventSource={typeof document !== "undefined" ? document.body : undefined}

@@ -32,4 +32,10 @@ export function prefersReducedMotion() {
 /** Desktop-class device: wide screen and a precise pointer. Scroll-scrubbing and pinning run only here. */
 export const DESKTOP_QUERY = "(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
+/** Phones and touch tablets: no preloader, headline visible from the first paint. Matches the `lite:` CSS variant. */
+export const LITE_QUERY = "(max-width: 767px), (pointer: coarse)";
+export function isLite() {
+  return typeof window !== "undefined" && window.matchMedia(LITE_QUERY).matches;
+}
+
 export { gsap, ScrollTrigger };

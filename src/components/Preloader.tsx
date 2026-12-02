@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { useContent } from "@/content/ContentProvider";
-import { gsap, prefersReducedMotion } from "@/lib/scroll";
+import { gsap, isLite, prefersReducedMotion } from "@/lib/scroll";
 import { appReady, irisReady } from "@/lib/ready";
 
 const R = 46;
@@ -28,7 +28,7 @@ export function Preloader() {
       if (count.current) count.current.textContent = digits.format(Math.round(state.p));
     };
 
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || isLite()) {
       el.style.display = "none";
       appReady.resolve();
       return;
@@ -57,7 +57,7 @@ export function Preloader() {
   }, [c.locale]);
 
   return (
-    <div ref={root} className="fixed inset-0 z-[150] grid place-items-center bg-ink" aria-hidden>
+    <div ref={root} className="fixed inset-0 z-[150] grid place-items-center bg-ink lite:hidden motion-reduce:hidden" aria-hidden>
       <div className="relative grid place-items-center">
         <svg data-pre-ring viewBox="0 0 100 100" className="h-28 w-28 -rotate-90 text-gold rtl:scale-x-[-1]">
           <circle cx="50" cy="50" r={R} fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="0.8" />

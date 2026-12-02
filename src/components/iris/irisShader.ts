@@ -118,16 +118,16 @@ void main() {
 
   // Exit: barrel warp + chromatic aberration in the last stretch of the dive.
   float exitAmt = smoothstep(0.3, 0.95, prog);
-  vec3 col;
+  // eye() is evaluated exactly once per pixel: GPU drivers unroll every noise loop in each copy,
+  // so extra calls multiply compile time. The colour fringe is a cheap radial tint instead.
+  float rr = length(base);
+  vec2 warped = base * (1.0 - exitAmt * 0.55 * rr * rr * 4.0);
+  vec3 col = eye(warped / zoom, L, prog, t);
   if (exitAmt > 0.001) {
-    float rr = length(base);
-    vec2 warped = base * (1.0 - exitAmt * 0.55 * rr * rr * 4.0);
-    float ca = 0.018 * exitAmt;
-    vec2 d = normalize(base + 1e-5) * ca;
-    // Two samples instead of three keep the shader light: red from outside, blue from inside.
-    vec3 c1 = eye((warped + d) / zoom, L, prog, t);
-    vec3 c2 = eye((warped - d) / zoom, L, prog, t);
-    col = vec3(c1.r, mix(c1.g, c2.g, 0.5), c2.b);
+    float lum = dot(col, vec3(0.333));
+    float fringe = smoothstep(0.2, 1.0, rr) * exitAmt;
+    col = mix(col, vec3(lum * 1.35, lum * 0.8, lum * 0.55), fringe * 0.35);
+    col += vec3(-0.04, 0.0, 0.07) * fringe * lum * 2.0;
     // Light blooms in from the rim, then everything settles to the next scene's ink.
     float ring = smoothstep(0.25, 1.2, rr) * exitAmt;
     col += vec3(0.85, 0.62, 0.3) * ring * 0.35 * (1.0 - exitAmt);
@@ -138,8 +138,6 @@ void main() {
     col += vec3(0.95, 0.68, 0.36) * exp(-dot(base, base) * 2.2) * bloom * (0.35 + 0.65 * caustic) * 0.55;
     col += vec3(0.1, 0.35, 0.36) * exp(-dot(base, base) * 0.8) * bloom * 0.25;
     col *= 1.0 - smoothstep(0.88, 1.0, prog) * 0.94;
-  } else {
-    col = eye(base / zoom, L, prog, t);
   }
 
   // Almond lids around the eye; they only matter before the dive starts.

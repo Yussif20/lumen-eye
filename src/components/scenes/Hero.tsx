@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useContent } from "@/content/ContentProvider";
-import { gsap, ScrollTrigger, prefersReducedMotion, scrollToId } from "@/lib/scroll";
+import { gsap, ScrollTrigger, isLite, prefersReducedMotion, scrollToId } from "@/lib/scroll";
 import { appReady, irisReady } from "@/lib/ready";
 import { Magnetic } from "../motion";
 
@@ -34,6 +34,7 @@ export function Hero() {
   const open = useRef(0);
   const [gl, setGl] = useState<null | { ok: boolean; reduced: boolean; lowPower: boolean }>(null);
   const [onScreen, setOnScreen] = useState(true);
+  const [idle, setIdle] = useState(false);
 
   useEffect(() => {
     const ok = hasFastWebGL();
@@ -41,6 +42,9 @@ export function Hero() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setGl({ ok, reduced: prefersReducedMotion(), lowPower: window.matchMedia("(max-width: 767px), (pointer: coarse)").matches });
     if (!ok) irisReady.resolve();
+    // Mount the canvas when the browser is idle, so the page is interactive first.
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+    idle(() => setIdle(true), { timeout: 1200 });
     // Stop drawing the shader once the hero has scrolled away.
     const el = section.current;
     if (!el) return;
@@ -59,17 +63,22 @@ export function Hero() {
         open.current = 1;
         return;
       }
-      // Everything starts hidden; the preloader hands over to this timeline.
-      gsap.set("[data-eyebrow], [data-hero-cta], [data-hint]", { autoAlpha: 0 });
-      gsap.set("[data-word]", { yPercent: 115 });
+      const lite = isLite();
       const introTl = gsap.timeline({ paused: true });
       introTl
         .to(intro, { current: 1, duration: 1.6, ease: "power2.out" }, 0)
-        .to(open, { current: 1, duration: 1.5, ease: "expo.inOut" }, 0.35)
-        .to("[data-eyebrow]", { autoAlpha: 1, y: 0, duration: 1, ease: "power3.out" }, 0.7)
-        .to("[data-word]", { yPercent: 0, duration: 1.4, ease: "expo.out", stagger: 0.07 }, 0.8)
-        .fromTo("[data-hero-cta]", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 1, ease: "power3.out" }, 1.5)
-        .to("[data-hint]", { autoAlpha: 1, duration: 1 }, 2);
+        .to(open, { current: 1, duration: 1.5, ease: "expo.inOut" }, 0.35);
+      if (!lite) {
+        // Desktop: everything starts hidden and the preloader hands over to this timeline.
+        // Phones keep the headline visible from the first paint (it is the LCP element).
+        gsap.set("[data-eyebrow], [data-hero-cta], [data-hint]", { autoAlpha: 0 });
+        gsap.set("[data-word]", { yPercent: 115 });
+        introTl
+          .to("[data-eyebrow]", { autoAlpha: 1, y: 0, duration: 1, ease: "power3.out" }, 0.7)
+          .to("[data-word]", { yPercent: 0, duration: 1.4, ease: "expo.out", stagger: 0.07 }, 0.8)
+          .fromTo("[data-hero-cta]", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 1, ease: "power3.out" }, 1.5)
+          .to("[data-hint]", { autoAlpha: 1, duration: 1 }, 2);
+      }
       appReady.promise.then(() => introTl.play());
 
       ScrollTrigger.create({
@@ -97,7 +106,7 @@ export function Hero() {
   return (
     <section ref={section} className="relative h-[100svh] motion-safe:h-[340svh]" aria-label={h.lines.join(" ")}>
       <div className="sticky top-0 h-[100svh] overflow-hidden bg-ink">
-        {gl?.ok ? (
+        {gl?.ok && idle ? (
           <IrisCanvas
             progress={progress}
             intro={intro}
@@ -108,9 +117,9 @@ export function Hero() {
             active={onScreen}
             onReady={irisReady.resolve}
           />
-        ) : (
+        ) : gl && !gl.ok ? (
           <div className="iris-fallback absolute inset-0" aria-hidden />
-        )}
+        ) : null}
 
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/20 to-transparent max-md:bg-gradient-to-t max-md:from-ink max-md:via-ink/40 rtl:bg-gradient-to-l rtl:max-md:bg-gradient-to-t" />
 
