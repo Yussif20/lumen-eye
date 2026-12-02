@@ -43,7 +43,7 @@ export function Header() {
     >
       <div ref={bar} className="h-px origin-left scale-x-0 bg-gold/80 rtl:origin-right" />
       <div data-header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 md:px-10">
-        <a href={`/${c.locale}`} className="flex items-baseline gap-2 text-ivory" aria-label={`${c.brand.name} ${c.brand.suffix}`}>
+        <a href={`/${c.locale}`} className="flex items-baseline gap-2 text-ivory">
           <span className="font-display text-2xl tracking-[0.18em] uppercase">{c.brand.name}</span>
           <span className="hidden text-[11px] tracking-[0.3em] text-ivory/50 uppercase sm:inline">{c.brand.suffix}</span>
         </a>

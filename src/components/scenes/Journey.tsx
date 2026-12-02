@@ -27,7 +27,7 @@ export function Journey() {
       const len = path.getTotalLength();
       gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
       const steps = gsap.utils.toArray<HTMLElement>("[data-step]", el);
-      gsap.set(steps, { autoAlpha: 0.2, y: 24 });
+      gsap.set(steps, { autoAlpha: 0, y: 24 });
       const tl = gsap.timeline({
         scrollTrigger: { trigger: el, start: "top top", end: "+=180%", pin: "[data-j-pin]", scrub: 0.8 },
       });
