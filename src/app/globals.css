@@ -29,6 +29,11 @@ html[lang="ar"] body * {
 html {
   background: var(--color-ink);
   color-scheme: dark;
+  /* The preloader locks scrolling; keep the scrollbar's space so nothing shifts when it unlocks. */
+  scrollbar-gutter: stable;
+}
+.wordmark::before {
+  content: attr(data-text);
 }
 
 body {

@@ -52,15 +52,15 @@ export function Footer() {
         </div>
       </div>
 
+      {/* Drawn from a data attribute via CSS so it stays purely decorative. */}
       <p
         data-wordmark
+        data-text={c.brand.name}
         aria-hidden
-        className="pointer-events-none mt-16 origin-bottom text-center font-display leading-[0.8] text-ivory/[0.07] select-none text-[clamp(6rem,26vw,24rem)] tracking-[0.04em] uppercase rtl:leading-[1.1]"
-      >
-        {c.brand.name}
-      </p>
+        className="wordmark pointer-events-none mt-16 origin-bottom text-center font-display leading-[0.8] text-ivory/[0.07] select-none text-[clamp(6rem,26vw,24rem)] tracking-[0.04em] uppercase rtl:leading-[1.1]"
+      />
 
-      <div className="mx-auto mt-6 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-ivory/10 pt-6 text-xs text-ivory/40 md:flex-row">
+      <div className="mx-auto mt-6 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-ivory/10 pt-6 text-xs text-ivory/60 md:flex-row">
         <p>{f.note}</p>
         <a href={f.credit.href} className="text-ivory/60 underline-offset-4 hover:text-gold hover:underline">
           {f.credit.label}

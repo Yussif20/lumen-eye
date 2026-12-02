@@ -99,7 +99,7 @@ export function BookCta() {
                     )}
                   </motion.button>
                 </Magnetic>
-                <p className="text-center text-xs text-ivory/40">{b.note}</p>
+                <p className="text-center text-xs text-ivory/55">{b.note}</p>
               </motion.form>
             ) : (
               <motion.div

@@ -77,7 +77,7 @@ export function Journey() {
             {j.steps.map((s, i) => (
               <li key={s.no} data-step className={"relative " + (i === 1 ? "cine:pt-[150px]" : i === 2 ? "cine:pt-[40px]" : "cine:pt-[90px]")}>
                 <span data-dot className="mb-6 block h-3 w-3 rounded-full bg-gold shadow-[0_0_24px_6px_rgba(201,162,92,0.45)] max-md:absolute max-md:-start-[calc(2rem+6.5px)] max-md:mt-1" />
-                <p className="text-xs tracking-[0.3em] text-ivory/40 uppercase">
+                <p className="text-xs tracking-[0.3em] text-ivory/55 uppercase">
                   <span className="text-gold">{s.no}</span> · {s.meta}
                 </p>
                 <h3 className="mt-3 font-display text-[clamp(2.2rem,3.6vw,3.4rem)] leading-none text-ivory rtl:leading-snug">{s.title}</h3>

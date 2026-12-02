@@ -122,7 +122,7 @@ export function Treatments() {
             </div>
           ))}
         </dl>
-        <p className="mt-4 text-[11px] text-ivory/35">{t.statsNote}</p>
+        <p className="mt-4 text-[11px] text-ivory/55">{t.statsNote}</p>
       </div>
 
       <div data-tr-pin className="relative cine:flex cine:h-[100svh] cine:items-center cine:overflow-hidden">

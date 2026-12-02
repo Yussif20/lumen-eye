@@ -9,10 +9,16 @@ import { Magnetic } from "../motion";
 
 const IrisCanvas = dynamic(() => import("../iris/IrisCanvas"), { ssr: false });
 
-function hasWebGL() {
+/** True only for hardware WebGL: software renderers (no GPU) would freeze the page on this shader. */
+function hasFastWebGL() {
   try {
     const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+    const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+    if (!gl) return false;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return !/swiftshader|llvmpipe|software|basic render/i.test(renderer);
   } catch {
     return false;
   }
@@ -27,13 +33,20 @@ export function Hero() {
   const intro = useRef(0);
   const open = useRef(0);
   const [gl, setGl] = useState<null | { ok: boolean; reduced: boolean; lowPower: boolean }>(null);
+  const [onScreen, setOnScreen] = useState(true);
 
   useEffect(() => {
-    const ok = hasWebGL();
+    const ok = hasFastWebGL();
     // Detected after mount: depends on the visitor's device, not known on the server.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setGl({ ok, reduced: prefersReducedMotion(), lowPower: window.matchMedia("(max-width: 767px), (pointer: coarse)").matches });
     if (!ok) irisReady.resolve();
+    // Stop drawing the shader once the hero has scrolled away.
+    const el = section.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   useLayoutEffect(() => {
@@ -92,6 +105,7 @@ export function Hero() {
             frozen={gl.reduced}
             lowPower={gl.lowPower}
             rtl={rtl}
+            active={onScreen}
             onReady={irisReady.resolve}
           />
         ) : (

@@ -13,6 +13,8 @@ type Props = {
   frozen: boolean;
   lowPower: boolean;
   rtl: boolean;
+  /** False while the hero is off screen: rendering pauses. */
+  active?: boolean;
   onReady?: () => void;
 };
 
@@ -93,9 +95,10 @@ function IrisPlane({ progress, intro, open, frozen, lowPower, rtl, onReady }: Pr
   );
 }
 
-export default function IrisCanvas(props: Props) {
+export default function IrisCanvas({ active = true, ...props }: Props) {
   return (
     <Canvas
+      frameloop={active ? "always" : "never"}
       dpr={props.lowPower ? [1, 1.25] : [1, 1.5]}
       gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
       eventSource={typeof document !== "undefined" ? document.body : undefined}

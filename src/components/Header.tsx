@@ -52,7 +52,7 @@ export function Header() {
             href={`/${other}`}
             hrefLang={other}
             lang={other}
-            aria-label={c.nav.switchAria}
+            aria-label={`${c.nav.switchLabel} · ${c.nav.switchAria}`}
             data-cursor={other === "ar" ? "ع" : "EN"}
             className="grid h-10 w-10 place-items-center rounded-full border border-ivory/15 text-sm text-ivory/80 transition-colors hover:border-gold hover:text-gold"
           >

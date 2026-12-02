@@ -38,7 +38,7 @@ export function Preloader() {
       const crawl = gsap.to(state, { p: 88, duration: 2.2, ease: "power2.out", onUpdate: render });
       const fonts = document.fonts?.ready ?? Promise.resolve();
       const timeout = new Promise<void>((r) => setTimeout(r, 3000));
-      Promise.race([Promise.all([fonts, irisReady.promise, new Promise((r) => setTimeout(r, 900))]), timeout]).then(() => {
+      Promise.race([Promise.all([fonts, irisReady.promise, new Promise((r) => setTimeout(r, 600))]), timeout]).then(() => {
         crawl.kill();
         gsap
           .timeline({ onComplete: () => void (el.style.display = "none") })
